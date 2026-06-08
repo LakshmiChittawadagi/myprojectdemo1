@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="6539ba0b-c64d-46a7-b05d-af4098b919d0" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<os:object-store name="Object_store" doc:name="Object store" doc:id="90bf2626-4a4d-4730-a454-4c3bdb919a9c" maxEntries="20" entryTtl="4" entryTtlUnit="HOURS" />
+	<flow name="objectstore_mule4Flow" doc:id="d078f5dd-a9fa-4340-ab33-14c7839fa23d" >
+		<http:listener doc:name="Listener" doc:id="e7567342-fbef-4041-9888-0295c9a34678" config-ref="HTTP_Listener_config" path="/store"/>
+		<set-variable value="#[payload.requestId]" doc:name="Set Variable" doc:id="52070f6e-4c01-4448-8d3a-57d937b363a7" variableName="key"/>
+		<os:store doc:id="15e2e921-64b5-4635-8bc4-96b316580883" key="vars.key" objectStore="Object_store"/>
+		<ee:transform doc:name="Transform Message" doc:id="c3fc0053-1e0c-4c22-9b97-018b962e36de" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="objectstore_mule4Flow1" doc:id="3a551312-3fb6-489d-b13b-a485cb665ea7" >
+		<http:listener doc:name="Listener" doc:id="f2d15781-5492-4556-91b9-633817e13622" config-ref="HTTP_Listener_config" path="/retrive"/>
+	</flow>
+</mule>
